@@ -1,15 +1,16 @@
 import './App.css';
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
+
+const FILTERS = {
+  ALL: { value: 'all', label: 'Все' },
+  ACTIVE: { value: 'active', label: 'Не выполнено' },
+  COMPLETED: { value: 'done', label: 'Выполнено' },
+};
 
 function App() {
   const [todos, setTodos] = useState([]);
   const [query, setQuery] = useState('');
 
-  const FILTERS = {
-    ALL: { value: 'all', label: 'Все' },
-    ACTIVE: { value: 'active', label: 'Не выполнено' },
-    COMPLETED: { value: 'done', label: 'Выполнено' },
-  };
   const [activeFilter, setActiveFilter] = useState(FILTERS.ALL.value);
 
   const handleChange = (e) => setQuery(e.target.value);
@@ -38,11 +39,13 @@ function App() {
     setTodos(updTodos);
   };
 
-  const filteredTasks = useMemo(() => {
+  /** что дороже: рендеринг или мемоизация? */
+  /** React Compiler v19 */
+  const filteredTasks = () => {
     if (activeFilter === FILTERS.ACTIVE.value) return todos.filter((item) => !item.done);
     if (activeFilter === FILTERS.COMPLETED.value) return todos.filter((item) => item.done);
     return todos;
-  }, [activeFilter, FILTERS.ACTIVE.value, FILTERS.COMPLETED.value, todos]);
+  };
 
   const renderList = () => {
     return (
@@ -81,7 +84,7 @@ function App() {
       <input onChange={handleChange} value={query} />
       <button onClick={handleClick}>Add</button>
       <div>{renderFilters()}</div>
-      {todos.length === 0 ? <p>No task yet</p> : renderList()}
+      {filteredTasks.length === 0 ? <p>No task yet</p> : renderList()}
     </div>
   );
 }
